@@ -5,7 +5,9 @@ services:
     container_name: postgresql-service
     hostname: postgresql
     environment:
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD: developer
+      POSTGRES_DB: postgres
     ports:
       - 5432:5432
     volumes:
