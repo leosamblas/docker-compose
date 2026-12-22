@@ -1,0 +1,12 @@
+# Segredos e credenciais locais (nunca versionar)
+.env
+.env.*
+!.env.example
+*.secret
+*.secret.yaml
+*.secret.yml
+*secret*.yaml
+*secret*.yml
+*.key
+*.pem
+datadog-values.local.yaml

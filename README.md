@@ -20,7 +20,7 @@ Este repositório contém ambientes de desenvolvimento conteinerizados e organiz
 | [**`postgresql`**](./postgresql) | PostgreSQL | `5432` | Banco de dados relacional PostgreSQL |
 | [**`redis`**](./redis) | Redis Alpine | `6379` | Armazenamento chave-valor em memória e cache |
 | [**`sonarqube`**](./sonarqube) | SonarQube & Postgres | `9001` | Plataforma de análise de código estático (SAST) e qualidade |
-| [**`kubernetes`**](./kubernetes) | K8s Scripts | — | Scripts de configuração de Gateway e Dashboard no Kubernetes |
+| [**`kubernetes`**](./kubernetes) | Radar, Headlamp, Envoy & Datadog | `9280`, `8080`, `80` | Scripts interativos para Dashboards, Envoy Gateway e Datadog Agent no Kubernetes |
 
 ---
 
