@@ -1,56 +1,59 @@
-# Headlamp Dashboard (scripted install)
+# Kubernetes Dashboards (Radar & Headlamp)
 
-Use the provided script to install Headlamp, create an admin ServiceAccount, generate an access token, and optionally open a local port-forward to the Headlamp UI.
+Use o script unificado e interativo para escolher entre **Skyhook Radar** (+ Grafana Beyla Live Traffic) e **Headlamp** (Kubernetes Dashboard + Metrics Server), ou remover qualquer um deles (ou ambos) sem precisar passar parâmetros:
 
-    bash kubernetes/setup-k8s-dashboard.sh
+```bash
+bash kubernetes/k8s-dashboard.sh
+```
 
-This script will:
-- verify `kubectl` and `helm`
-- install or upgrade Headlamp via Helm
-- install Metrics Server if missing
-- create a `headlamp-admin` ServiceAccount with `cluster-admin`
-- generate a token and display access instructions
-- optionally open `http://localhost:8080`
+## Opções do menu interativo
 
-# Uninstall Headlamp
+Ao executar o script, ele valida `kubectl`, `helm` e o cluster ativo, exibindo o menu abaixo:
 
-To remove the Headlamp installation and related resources, run:
+1. **Instalar / acessar Skyhook Radar (+ Beyla Live Traffic)**
+   - Instala ou atualiza o [Skyhook Radar](https://github.com/skyhook-io/radar) no namespace `radar`.
+   - Pergunta se deseja incluir o [Live Traffic com Grafana Beyla](https://github.com/skyhook-io/radar/blob/main/docs/traffic-beyla.md):
+     - Reutiliza um Prometheus Operator existente no cluster ou instala um `kube-prometheus-stack` enxuto (sem Grafana e Alertmanager) no namespace `monitoring`.
+     - Instala o `grafana/beyla` no namespace `beyla` com métricas eBPF `application,network`, atributos recomendados (`transport`, `k8s.src.node.name`, `k8s.dst.node.name`), `Service` e `ServiceMonitor`.
+   - Pergunta se deseja abrir o `port-forward` direto em `http://localhost:9280`.
 
-    bash kubernetes/uninstall-headlamp.sh
+2. **Instalar / acessar Headlamp (K8s Dashboard + Metrics Server)**
+   - Instala o Metrics Server (aplicando `--kubelet-insecure-tls` automaticamente em clusters locais).
+   - Instala ou atualiza o [Headlamp](https://headlamp.dev) no namespace `headlamp`.
+   - Cria o `ServiceAccount` `headlamp-admin` com `cluster-admin` e gera um token de acesso (`24h`).
+   - Pergunta se deseja abrir o `port-forward` direto em `http://localhost:8080`.
 
-This script will:
-- stop any active Headlamp port-forwards
-- uninstall the Helm release
-- delete the Headlamp namespace
-- remove the admin ServiceAccount and ClusterRoleBinding
-- delete the Metrics Server resources installed by the script
+3. **Remover apenas Skyhook Radar (+ Beyla e Prometheus)**
+   - Remove as releases e namespaces `radar`, `beyla` e `kube-prometheus-stack` (`monitoring`, somente se gerenciada pelo script).
+
+4. **Remover apenas Headlamp (+ Metrics Server)**
+   - Remove a release e namespace `headlamp`, `ServiceAccount`/`ClusterRoleBinding` `headlamp-admin` e o Metrics Server.
+
+5. **Remover TUDO (Radar + Headlamp)**
+   - Executa a remoção completa de tudo que foi instalado pelos dois dashboards após confirmação.
+
+6. **Sair**
+
+---
 
 # Envoy Gateway
 
-The repository also includes scripts to install and uninstall the Envoy Gateway ingress controller for Kubernetes.
+Use o script unificado e interativo para instalar, atualizar ou remover o **Envoy Gateway** (Ingress Controller via Gateway API) sem precisar passar parâmetros:
 
-To install or upgrade the Envoy Gateway, run:
+```bash
+bash kubernetes/envoy-gateway.sh
+```
 
-    bash kubernetes/install-envoy-gateway.sh
+## Opções do menu interativo
 
-This script will:
-- verify `kubectl` and `helm`
-- create the `envoy-gateway-system` namespace if needed
-- install or upgrade the Envoy Gateway Helm release
-- wait for the gateway pods to become ready
-- apply a `GatewayClass` named `envoy`
-- apply a `Gateway` named `main-gateway`
-- wait for the gateway to obtain an external address
+1. **Instalar / atualizar Envoy Gateway**
+   - Verifica `kubectl`, `helm` e conectividade com o cluster.
+   - Instala ou atualiza a release Helm `eg` no namespace `envoy-gateway-system` e aguarda os pods ficarem prontos.
+   - Aplica a `GatewayClass` `envoy` e o `Gateway` `main-gateway` (porta `80`).
+   - Aguarda o endereço externo do Gateway e exibe um exemplo de `HTTPRoute`.
 
-To remove the Envoy Gateway installation, run:
+2. **Remover Envoy Gateway**
+   - Solicita confirmação e remove `Gateway` (`main-gateway`), `HTTPRoute`s associados, `BackendTrafficPolicy`s e `GatewayClass` (`envoy`).
+   - Desinstala a release Helm `eg`, remove os CRDs (`gateway.envoyproxy.io`) e exclui o namespace `envoy-gateway-system` (com remoção forçada caso fique preso em `Terminating`).
 
-    bash kubernetes/uninstall-envoy-gateway.sh
-
-This script will:
-- verify `kubectl` and `helm`
-- delete the `main-gateway` Gateway resource
-- delete associated HTTPRoutes and BackendTrafficPolicies
-- remove the `envoy` GatewayClass
-- uninstall the Envoy Gateway Helm release
-- delete the `envoy-gateway-system` namespace
-- remove Envoy Gateway CRDs
+3. **Sair**
